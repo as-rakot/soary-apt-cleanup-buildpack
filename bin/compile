@@ -1,35 +1,25 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 BUILD_DIR="${1:-}"
 CACHE_DIR="${2:-}"
-ENV_DIR="${3:-}"
 
-APT_LISTS_DIR="/var/lib/apt/lists"
+APT_STATE_DIR="${CACHE_DIR}/apt/state"
+APT_LISTS_DIR="${APT_STATE_DIR}/lists"
 
 echo "-----> APT Index Cleanup"
 
-echo "       Build user:"
-id
-
-echo "       APT lists directory:"
-ls -ld "$APT_LISTS_DIR"
-
 if [ ! -d "$APT_LISTS_DIR" ]; then
-    echo "       WARNING: APT lists directory not found."
+    echo "       APT lists directory not found: $APT_LISTS_DIR"
     exit 0
 fi
 
-if [ ! -w "$APT_LISTS_DIR" ]; then
-    echo "       WARNING: No write permission on $APT_LISTS_DIR."
-    echo "       Skipping cleanup."
-    exit 0
-fi
+echo "       APT lists directory: $APT_LISTS_DIR"
 
 BEFORE=$(du -sh "$APT_LISTS_DIR" 2>/dev/null | cut -f1)
 
-echo "       Size before cleanup: $BEFORE"
+echo "       Size before cleanup: ${BEFORE:-unknown}"
 
 find "$APT_LISTS_DIR" \
     -maxdepth 1 \
@@ -39,5 +29,5 @@ find "$APT_LISTS_DIR" \
 
 AFTER=$(du -sh "$APT_LISTS_DIR" 2>/dev/null | cut -f1)
 
-echo "       Size after cleanup: $AFTER"
+echo "       Size after cleanup: ${AFTER:-unknown}"
 echo "       APT index cleanup completed."
