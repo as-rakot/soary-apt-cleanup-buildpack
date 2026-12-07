@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+echo "APT Index Cleanup"
+exit 0

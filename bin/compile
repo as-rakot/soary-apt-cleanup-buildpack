@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+set -e
+
+BUILD_DIR="${1:-}"
+CACHE_DIR="${2:-}"
+ENV_DIR="${3:-}"
+
+APT_LISTS_DIR="/var/lib/apt/lists"
+
+echo "-----> APT Index Cleanup"
+
+echo "       Build user:"
+id
+
+echo "       APT lists directory:"
+ls -ld "$APT_LISTS_DIR"
+
+if [ ! -d "$APT_LISTS_DIR" ]; then
+    echo "       WARNING: APT lists directory not found."
+    exit 0
+fi
+
+if [ ! -w "$APT_LISTS_DIR" ]; then
+    echo "       WARNING: No write permission on $APT_LISTS_DIR."
+    echo "       Skipping cleanup."
+    exit 0
+fi
+
+BEFORE=$(du -sh "$APT_LISTS_DIR" 2>/dev/null | cut -f1)
+
+echo "       Size before cleanup: $BEFORE"
+
+find "$APT_LISTS_DIR" \
+    -maxdepth 1 \
+    -type f \
+    -name '*.lz4' \
+    -delete
+
+AFTER=$(du -sh "$APT_LISTS_DIR" 2>/dev/null | cut -f1)
+
+echo "       Size after cleanup: $AFTER"
+echo "       APT index cleanup completed."
